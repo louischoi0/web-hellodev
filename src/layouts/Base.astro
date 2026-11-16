@@ -3,29 +3,45 @@ import '../styles/global.css';
 import SiteNav from '../components/SiteNav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../site';
+import { dicts, fallbackLocale, localePath, locales, t, type Locale } from '../i18n';
 
 interface Props {
+  locale: Locale;
   title?: string;
   description?: string;
   active?: string;
 }
 
-const { title, description = site.description, active } = Astro.props;
-const pageTitle = title ? `${title} · ${site.name}` : site.name;
-const canonical = site.url ? new URL(Astro.url.pathname, site.url).href : undefined;
+const { locale, title, active } = Astro.props;
+const d = t(locale);
+const description = Astro.props.description ?? d.site.description;
+const pageTitle = title ? `${title} · ${d.site.name}` : d.site.name;
+
+// The same page in every language: drop this locale's prefix, then add each locale's back.
+const bare = Astro.url.pathname.slice(localePath(locale, '').length) || '/';
+const alternates = locales.map((l) => ({
+  locale: l,
+  label: dicts[l].label,
+  htmlLang: dicts[l].htmlLang,
+  ogLocale: dicts[l].ogLocale,
+  path: localePath(l, bare),
+}));
+const abs = (path: string) => new URL(path, site.url).href;
+const canonical = site.url ? abs(Astro.url.pathname) : undefined;
+
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: site.name,
-  description: site.description,
-  ...(site.url && { url: site.url }),
-  founder: { '@type': 'Person', name: site.business.representative },
-  taxID: site.business.registration,
-  address: { '@type': 'PostalAddress', streetAddress: site.business.address, addressCountry: 'KR' },
+  name: d.site.name,
+  description: d.site.description,
+  ...(site.url && { url: abs(localePath(locale)) }),
+  founder: { '@type': 'Person', name: d.site.representative },
+  taxID: site.registration,
+  address: { '@type': 'PostalAddress', streetAddress: d.site.address, addressCountry: 'KR' },
 };
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={d.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light" />
@@ -33,9 +49,12 @@ const organization = {
     <meta name="description" content={description} />
     <title>{pageTitle}</title>
     {canonical && <link rel="canonical" href={canonical} />}
+    {site.url && alternates.map((a) => <link rel="alternate" hreflang={a.htmlLang} href={abs(a.path)} />)}
+    {site.url && <link rel="alternate" hreflang="x-default" href={abs(localePath(fallbackLocale, bare))} />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content={d.site.name} />
+    <meta property="og:locale" content={d.ogLocale} />
+    {alternates.filter((a) => a.locale !== locale).map((a) => <meta property="og:locale:alternate" content={a.ogLocale} />)}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
@@ -51,10 +70,10 @@ const organization = {
     />
   </head>
   <body>
-    <SiteNav active={active} />
+    <SiteNav locale={locale} active={active} languages={alternates.filter((a) => a.locale !== locale)} />
     <main id="top">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

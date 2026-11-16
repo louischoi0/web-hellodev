@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ContractGuide from '../../../components/ContractGuide.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import { localePath, localeStaticPaths, t } from '../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<Base locale={locale} title={d.about.title} active="about">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={d.home.about.eyebrow} title={d.home.about.title} level={1}>
+        <p class="lead">{d.site.description} {d.about.lead}</p>
+      </SectionHeader>
+      <ContractGuide locale={locale} />
+      <div class="cta">
+        <a class="btn btn-primary" href={localePath(locale, '/#contact')}>{d.about.primary} <span class="chev" aria-hidden="true">›</span></a>
+        <a class="btn btn-secondary" href={localePath(locale, '/projects/')}>{d.about.secondary}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead { font-size: 19px; line-height: 32px; color: var(--ink-muted); margin-top: var(--space-8); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--space-16); margin-top: var(--space-40); }
+</style>

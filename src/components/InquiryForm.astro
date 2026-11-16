@@ -1,29 +1,43 @@
 ---
-const sizes = ['1~10명', '11~50명', '51~200명', '201~1000명', '1000명 이상'];
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const f = t(locale).form;
 ---
-<form class="form" id="inquiry-form" novalidate>
+<form
+  class="form"
+  id="inquiry-form"
+  novalidate
+  data-sending={f.sending}
+  data-sent={f.sent}
+  data-errors={JSON.stringify(f.errors)}
+>
   <div class="field">
-    <label for="size">회사 규모</label>
+    <label for="size">{f.size}</label>
     <select id="size" name="size" required>
-      <option value="" disabled selected>선택해 주세요</option>
-      {sizes.map((s) => <option value={s}>{s}</option>)}
+      <option value="" disabled selected>{f.sizePlaceholder}</option>
+      {Object.entries(f.sizes).map(([code, label]) => <option value={code}>{label}</option>)}
     </select>
   </div>
   <div class="field">
-    <label for="role">직무</label>
-    <input id="role" name="role" type="text" autocomplete="organization-title" placeholder="예: 대표, CTO, 개발 총괄" maxlength="100" required />
+    <label for="role">{f.role}</label>
+    <input id="role" name="role" type="text" autocomplete="organization-title" placeholder={f.rolePlaceholder} maxlength="100" required />
   </div>
   <div class="field">
-    <label for="message">문의 내용</label>
-    <textarea id="message" name="message" rows="5" placeholder="해결하고 싶은 문제나 만들고 싶은 서비스를 적어 주세요." maxlength="4000" required></textarea>
+    <label for="message">{f.message}</label>
+    <textarea id="message" name="message" rows="5" placeholder={f.messagePlaceholder} maxlength="4000" required></textarea>
   </div>
   <div class="field">
-    <label for="email">이메일</label>
-    <input id="email" name="email" type="email" autocomplete="email" placeholder="답장을 받을 이메일 주소" maxlength="200" required />
+    <label for="email">{f.email}</label>
+    <input id="email" name="email" type="email" autocomplete="email" placeholder={f.emailPlaceholder} maxlength="200" required />
   </div>
+  <input type="hidden" name="lang" value={locale} />
   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <div class="actions">
-    <button class="btn btn-primary" type="submit">문의 보내기 <span class="chev" aria-hidden="true">›</span></button>
+    <button class="btn btn-primary" type="submit">{f.submit} <span class="chev" aria-hidden="true">›</span></button>
     <p class="status body-sm" role="status" aria-live="polite"></p>
   </div>
 </form>
@@ -33,6 +47,8 @@ const sizes = ['1~10명', '11~50명', '51~200명', '201~1000명', '1000명 이�
   if (form) {
     const status = form.querySelector('.status') as HTMLElement;
     const button = form.querySelector('button') as HTMLButtonElement;
+    // The server answers with an error code; the text shown comes from this page's language.
+    const errors: Record<string, string> = JSON.parse(form.dataset.errors ?? '{}');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       status.classList.remove('error');
@@ -41,7 +57,7 @@ const sizes = ['1~10명', '11~50명', '51~200명', '201~1000명', '1000명 이�
         return;
       }
       button.disabled = true;
-      status.textContent = '보내는 중입니다.';
+      status.textContent = form.dataset.sending ?? '';
       try {
         const res = await fetch('/api/inquiry', {
           method: 'POST',
@@ -49,12 +65,13 @@ const sizes = ['1~10명', '11~50명', '51~200명', '201~1000명', '1000명 이�
           body: JSON.stringify(Object.fromEntries(new FormData(form))),
         });
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error || '전송하지 못했습니다.');
+        if (!res.ok) throw new Error(errors[body.code] ?? errors.failed);
         form.reset();
-        status.textContent = '접수했습니다. 확인 후 입력하신 이메일로 답장드립니다. 보통 당일 연락드립니다.';
+        status.textContent = form.dataset.sent ?? '';
       } catch (err) {
         status.classList.add('error');
-        status.textContent = err instanceof Error ? err.message : '전송하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+        // A network failure throws the browser's own message, which is not in the page's language.
+        status.textContent = err instanceof TypeError ? errors.failed : (err as Error).message;
       } finally {
         button.disabled = false;
       }

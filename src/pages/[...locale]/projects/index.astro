@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import ProjectGrid from '../../../components/ProjectGrid.astro';
+import { localeStaticPaths, t } from '../../../i18n';
+import { getProjects } from '../../../i18n/projects';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const d = t(locale);
+const projects = await getProjects(locale);
+---
+<Base locale={locale} title={d.projects.title} description={d.projects.description} active="projects">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={d.home.projects.eyebrow} title={d.projects.heading} level={1}>
+        <p class="muted">{d.projects.note}</p>
+      </SectionHeader>
+      <ProjectGrid locale={locale} projects={projects} />
+    </div>
+  </section>
+</Base>

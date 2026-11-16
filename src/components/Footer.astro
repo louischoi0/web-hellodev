@@ -1,16 +1,23 @@
 ---
 import { site, nav } from '../site';
+import { localePath, t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = t(locale);
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="wrap inner">
     <div class="info body-sm">
-      <p class="name">{site.name}</p>
-      <p>대표자 {site.business.representative} · 사업자등록번호 {site.business.registration} · {site.business.address}</p>
-      <p>© {year} {site.name}</p>
+      <p class="name">{d.site.name}</p>
+      <p>{d.footer.representative} {d.site.representative} · {d.footer.registration} {site.registration} · {d.site.address}</p>
+      <p>© {year} {d.site.name}</p>
     </div>
     <ul class="body-sm">
-      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      {nav.map((n) => <li><a href={localePath(locale, n.href)}>{n.label}</a></li>)}
     </ul>
   </div>
 </footer>

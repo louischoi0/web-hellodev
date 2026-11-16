@@ -49,6 +49,7 @@ async function notify(entry) {
       `회사 규모: ${entry.size}`,
       `직무: ${entry.role}`,
       `이메일: ${entry.email}`,
+      `문의한 페이지 언어: ${entry.lang}`,
       '',
       '문의 내용:',
       entry.message,
@@ -71,7 +72,24 @@ const types = {
   '.xml': 'application/xml; charset=utf-8',
 };
 
-const SIZES = ['1~10명', '11~50명', '51~200명', '201~1000명', '1000명 이상'];
+// The form sends a size code; inquiries are stored and mailed with the Korean label.
+const SIZES = { '1-10': '1~10명', '11-50': '11~50명', '51-200': '51~200명', '201-1000': '201~1000명', '1000+': '1000명 이상' };
+// Pages cached from before the codes still send the label itself.
+const SIZE_LABELS = Object.values(SIZES);
+// Every page language that has a form (src/i18n). Anything else is recorded as the default.
+const LANGS = ['ko', 'en'];
+// Each error carries a code, which the page turns into text in its own language (form.errors in
+// src/i18n). The Korean text is the fallback for pages cached from before the codes.
+const ERRORS = {
+  too_long: [413, '내용이 너무 깁니다.'],
+  bad_request: [400, '잘못된 요청입니다.'],
+  rate_limited: [429, '잠시 후 다시 시도해 주세요.'],
+  size: [400, '회사 규모를 선택해 주세요.'],
+  role: [400, '직무를 입력해 주세요.'],
+  message: [400, '문의 내용을 입력해 주세요.'],
+  email: [400, '이메일 주소를 확인해 주세요.'],
+  server: [500, '서버 오류입니다.'],
+};
 const hits = new Map(); // ip -> timestamps, simple rate limit: 5 per hour
 
 function limited(ip) {
@@ -87,29 +105,37 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function fail(res, code) {
+  const [status, error] = ERRORS[code];
+  send(res, status, { code, error });
+}
+
 async function handleInquiry(req, res) {
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 10_000) return send(res, 413, { error: '내용이 너무 깁니다.' });
+    if (raw.length > 10_000) return fail(res, 'too_long');
   }
   let data;
-  try { data = JSON.parse(raw); } catch { return send(res, 400, { error: '잘못된 요청입니다.' }); }
+  try { data = JSON.parse(raw); } catch { return fail(res, 'bad_request'); }
+  if (data === null || typeof data !== 'object') return fail(res, 'bad_request');
 
   if (data.website) return send(res, 200, { ok: true }); // honeypot: pretend success
   const ip = (trustProxy && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || 'unknown';
-  if (limited(ip)) return send(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
+  if (limited(ip)) return fail(res, 'rate_limited');
 
+  const size = String(data.size ?? '').trim();
   const entry = {
-    size: String(data.size ?? '').trim(),
+    size: Object.hasOwn(SIZES, size) ? SIZES[size] : SIZE_LABELS.includes(size) ? size : '',
     role: String(data.role ?? '').trim().slice(0, 100),
     message: String(data.message ?? '').trim().slice(0, 4000),
     email: String(data.email ?? '').trim().slice(0, 200),
+    lang: LANGS.includes(data.lang) ? data.lang : LANGS[0],
   };
-  if (!SIZES.includes(entry.size)) return send(res, 400, { error: '회사 규모를 선택해 주세요.' });
-  if (!entry.role) return send(res, 400, { error: '직무를 입력해 주세요.' });
-  if (!entry.message) return send(res, 400, { error: '문의 내용을 입력해 주세요.' });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) return send(res, 400, { error: '이메일 주소를 확인해 주세요.' });
+  if (!entry.size) return fail(res, 'size');
+  if (!entry.role) return fail(res, 'role');
+  if (!entry.message) return fail(res, 'message');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) return fail(res, 'email');
 
   await mkdir(resolve(dataFile, '..'), { recursive: true });
   await appendFile(dataFile, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n');
@@ -139,7 +165,7 @@ createServer((req, res) => {
   const pathname = (req.url ?? '/').split('?')[0];
   if (pathname === '/api/inquiry') {
     if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
-    return handleInquiry(req, res).catch(() => send(res, 500, { error: '서버 오류입니다.' }));
+    return handleInquiry(req, res).catch(() => fail(res, 'server'));
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   serveFile(req, res);

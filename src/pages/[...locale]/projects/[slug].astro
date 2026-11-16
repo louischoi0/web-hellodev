@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Article from '../../../components/Article.astro';
+import { defaultLocale, localePath, locales, t } from '../../../i18n';
+import { getProjects } from '../../../i18n/projects';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const locale of locales) {
+    for (const { slug, entry } of await getProjects(locale)) {
+      if (!entry.data.caseStudy) continue;
+      paths.push({
+        params: { locale: locale === defaultLocale ? undefined : locale, slug },
+        props: { locale, project: entry },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale, project } = Astro.props;
+const d = t(locale);
+const { Content } = await render(project);
+---
+<Base locale={locale} title={project.data.title} description={project.data.outcome} active="projects">
+  <Article
+    eyebrow={d.projects.caseStudy}
+    title={project.data.title}
+    meta={String(project.data.year)}
+    back={{ href: localePath(locale, '/projects/'), label: d.projects.back }}
+  >
+    <ul class="tags" slot="head">
+      {project.data.stack.map((s) => <li class="tag label">{s}</li>)}
+    </ul>
+    <Content />
+  </Article>
+</Base>

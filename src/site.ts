@@ -1,18 +1,14 @@
-// Single place for company details. Replace the example values with real ones.
+// Company details that are the same in every language. Names, descriptions and the address
+// are translated, so they live in src/i18n/<locale>.ts under `site`.
 export const site = {
-  name: '헬로월드',
-  description: '헬로월드는 서비스의 설계부터 운영까지 맡는 소프트웨어 개발 회사입니다.',
   // Production origin, no trailing slash (e.g. 'https://example.kr').
-  // Canonical links, og:url and sitemap.xml are emitted only when this is set.
+  // Canonical links, hreflang, og:url and sitemap.xml are emitted only when this is set.
   url: 'https://ukjin.dev',
-  // Business details shown in the footer.
-  business: {
-    representative: '최욱진',
-    registration: '666-53-00669',
-    address: '경기도 파주시 술이홀로 409',
-  },
+  // Business registration number shown in the footer.
+  registration: '666-53-00669',
 };
 
+// hrefs are for the default locale; pass them through localePath() when rendering.
 export const nav = [
   { id: 'about', label: 'About', href: '/about/' },
   { id: 'projects', label: 'Projects', href: '/projects/' },

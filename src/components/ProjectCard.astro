@@ -5,8 +5,10 @@ interface Props {
   stack: string[];
   year: number;
   href?: string;
+  // Link text shown when the card leads to a case study.
+  readMore: string;
 }
-const { title, outcome, stack, year, href } = Astro.props;
+const { title, outcome, stack, year, href, readMore } = Astro.props;
 const Tag = href ? 'a' : 'article';
 ---
 <Tag class="card" href={href}>
@@ -19,7 +21,7 @@ const Tag = href ? 'a' : 'article';
     <ul class="tags">
       {stack.map((s) => <li class="tag label">{s}</li>)}
     </ul>
-    {href && <span class="more">사례 연구 읽기 <span aria-hidden="true">›</span></span>}
+    {href && <span class="more">{readMore} <span aria-hidden="true">›</span></span>}
   </div>
 </Tag>
 

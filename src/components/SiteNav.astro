@@ -1,26 +1,37 @@
 ---
-import { site, nav } from '../site';
+import { nav } from '../site';
+import { localePath, t, type Locale } from '../i18n';
 
 interface Props {
+  locale: Locale;
   active?: string;
+  // This page in the other languages.
+  languages: { label: string; htmlLang: string; path: string }[];
 }
 
-const { active } = Astro.props;
+const { locale, active, languages } = Astro.props;
+const d = t(locale);
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" width="22" height="22" />{site.name}</a>
+    <a class="brand" href={localePath(locale)}><img class="brand-mark" src="/favicon.svg" alt="" width="22" height="22" />{d.site.name}</a>
     <nav aria-label="Main">
       <ul class="links">
         {nav.map((n) => (
-          <li><a href={n.href} aria-current={active === n.id ? 'page' : undefined}>{n.label}</a></li>
+          <li><a href={localePath(locale, n.href)} aria-current={active === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+        {languages.map((l) => (
+          <li class="lang"><a href={l.path} lang={l.htmlLang} hreflang={l.htmlLang}>{l.label}</a></li>
         ))}
       </ul>
       <details class="menu">
         <summary>Menu</summary>
         <ul>
           {nav.map((n) => (
-            <li><a href={n.href} aria-current={active === n.id ? 'page' : undefined}>{n.label}</a></li>
+            <li><a href={localePath(locale, n.href)} aria-current={active === n.id ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          {languages.map((l) => (
+            <li class="lang"><a href={l.path} lang={l.htmlLang} hreflang={l.htmlLang}>{l.label}</a></li>
           ))}
         </ul>
       </details>
@@ -92,6 +103,9 @@ const { active } = Astro.props;
   .brand { display: inline-flex; align-items: center; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
   ul { margin: 0; padding: 0; list-style: none; }
   .links { display: flex; gap: var(--space-24); }
+  /* The language switch sits apart from the page links. */
+  .links .lang { padding-left: var(--space-24); border-left: 1px solid var(--line); }
+  .menu .lang { margin-top: var(--space-8); padding-top: var(--space-8); border-top: 1px solid var(--line); }
   nav a, .menu summary {
     text-transform: uppercase;
   }

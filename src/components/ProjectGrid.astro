@@ -1,20 +1,24 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
+import { localePath, t, type Locale } from '../i18n';
+import type { LocalizedProject } from '../i18n/projects';
 
 interface Props {
-  projects: CollectionEntry<'projects'>[];
+  locale: Locale;
+  projects: LocalizedProject[];
 }
-const { projects } = Astro.props;
+const { locale, projects } = Astro.props;
+const d = t(locale);
 ---
 <div class="grid">
-  {projects.map((p) => (
+  {projects.map(({ slug, entry }) => (
     <ProjectCard
-      title={p.data.title}
-      outcome={p.data.outcome}
-      stack={p.data.stack}
-      year={p.data.year}
-      href={p.data.caseStudy ? `/projects/${p.id}/` : undefined}
+      title={entry.data.title}
+      outcome={entry.data.outcome}
+      stack={entry.data.stack}
+      year={entry.data.year}
+      href={entry.data.caseStudy ? localePath(locale, `/projects/${slug}/`) : undefined}
+      readMore={d.projects.readMore}
     />
   ))}
 </div>
