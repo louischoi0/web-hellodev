@@ -19,6 +19,11 @@ try {
 const root = resolve(fileURLToPath(new URL('./dist', import.meta.url)));
 const dataFile = resolve(fileURLToPath(new URL('./data/inquiries.jsonl', import.meta.url)));
 const port = Number(process.env.PORT ?? 9204);
+const host = process.env.HOST ?? '0.0.0.0';
+// Behind the Cloudflare tunnel every request arrives from 127.0.0.1, so the visitor's
+// address comes from CF-Connecting-IP. Set TRUST_PROXY=1 only together with a loopback
+// HOST, otherwise anyone reaching the port directly could spoof it to dodge the rate limit.
+const trustProxy = process.env.TRUST_PROXY === '1';
 
 // Notification mail. Enabled only when SMTP_HOST, SMTP_USER, SMTP_PASS and NOTIFY_TO are set.
 const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_TO, MAIL_FROM } = process.env;
@@ -92,7 +97,7 @@ async function handleInquiry(req, res) {
   try { data = JSON.parse(raw); } catch { return send(res, 400, { error: '잘못된 요청입니다.' }); }
 
   if (data.website) return send(res, 200, { ok: true }); // honeypot: pretend success
-  const ip = req.socket.remoteAddress ?? 'unknown';
+  const ip = (trustProxy && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || 'unknown';
   if (limited(ip)) return send(res, 429, { error: '잠시 후 다시 시도해 주세요.' });
 
   const entry = {
@@ -138,4 +143,4 @@ createServer((req, res) => {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   serveFile(req, res);
-}).listen(port, '0.0.0.0', () => console.log(`http://localhost:${port}/  (mail notification: ${mailer ? 'on' : 'off'})`));
+}).listen(port, host, () => console.log(`http://${host}:${port}/  (mail notification: ${mailer ? 'on' : 'off'})`));
