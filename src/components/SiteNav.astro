@@ -152,7 +152,8 @@ const d = t(locale);
     border-radius: var(--radius-md);
   }
   .menu ul a { display: block; padding: var(--space-8) var(--space-16); }
-  @media (max-width: 639px) {
+  /* Seven links and the language switch need about 1000px; below that the menu takes over. */
+  @media (max-width: 1079px) {
     .links { display: none; }
     .menu { display: block; }
   }

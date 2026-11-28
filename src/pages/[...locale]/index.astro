@@ -5,13 +5,24 @@ import SectionHeader from '../../components/SectionHeader.astro';
 import ProjectGrid from '../../components/ProjectGrid.astro';
 import MoreLink from '../../components/MoreLink.astro';
 import InquiryForm from '../../components/InquiryForm.astro';
+import CardGrid from '../../components/CardGrid.astro';
 import { localePath, localeStaticPaths, t } from '../../i18n';
 import { getProjects } from '../../i18n/projects';
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props;
-const { hero, fit, scope, why, about, contact, projects: projectsCopy } = t(locale).home;
+const d = t(locale);
+const { hero, fit, scope, why, about, contact, projects: projectsCopy, services, oracle, ecosystem } = d.home;
+const serviceCards = d.services.areas.map((a) => ({
+  label: a.label,
+  title: a.title,
+  body: a.body,
+  href: localePath(locale, `/services/#${a.id}`),
+  link: services.more,
+}));
+const ecosystemHrefs = ['/kdbs/', '/all-about-database/', '/tools/'];
+const ecosystemCards = ecosystem.items.map((i, n) => ({ ...i, href: localePath(locale, ecosystemHrefs[n]) }));
 const projects = (await getProjects(locale)).slice(0, 4);
 ---
 <Base locale={locale}>
@@ -85,6 +96,28 @@ const projects = (await getProjects(locale)).slice(0, 4);
     </svg>
   </section>
 
+  <section id="services" class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={services.eyebrow} title={services.title}>
+        <p class="lead-sm">{services.note}</p>
+      </SectionHeader>
+      <CardGrid items={serviceCards} columns={4} />
+    </div>
+  </section>
+
+  <section id="oracle" class="section oracle">
+    <div class="wrap">
+      <SectionHeader eyebrow={oracle.eyebrow} title={oracle.title}>
+        <p class="lead-sm">{oracle.lead}</p>
+      </SectionHeader>
+      <CardGrid items={oracle.items} />
+      <div class="actions">
+        <a class="btn btn-primary" href={localePath(locale, '/services/#oracle')}>{oracle.primary} <span class="chev" aria-hidden="true">›</span></a>
+        <a class="btn btn-secondary" href={localePath(locale, '/kdbs/')}>{oracle.secondary}</a>
+      </div>
+    </div>
+  </section>
+
   <section id="fit" class="section">
     <div class="wrap">
       <SectionHeader eyebrow={fit.eyebrow} title={fit.title}>
@@ -145,6 +178,15 @@ const projects = (await getProjects(locale)).slice(0, 4);
         ))}
       </ul>
       <p class="story-close">{why.close[0]}<br />{why.close[1]}</p>
+    </div>
+  </section>
+
+  <section id="ecosystem" class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={ecosystem.eyebrow} title={ecosystem.title}>
+        <p class="lead-sm">{ecosystem.note}</p>
+      </SectionHeader>
+      <CardGrid items={ecosystemCards} />
     </div>
   </section>
 
@@ -243,6 +285,8 @@ const projects = (await getProjects(locale)).slice(0, 4);
   @media (max-width: 639px) { .story-close { font-size: 21px; line-height: 30px; } }
   .lead-sm { font-size: 19px; line-height: 32px; color: var(--ink-muted); margin-top: var(--space-8); }
   .fit-cta { display: grid; gap: var(--space-16); justify-items: start; margin-top: var(--space-40); }
+  .oracle { background: var(--orange-tint); }
+  .oracle .actions { margin-top: var(--space-40); }
   .contact { background: var(--navy); color: var(--on-navy); }
   .contact h2 { color: var(--on-navy); }
   .contact-inner { display: grid; gap: var(--space-40); }

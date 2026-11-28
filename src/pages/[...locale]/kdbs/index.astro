@@ -1,0 +1,111 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import Steps from '../../../components/Steps.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { localePath, localeStaticPaths, t } from '../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const k = t(locale).kdbs;
+// Site-relative links get this locale's prefix; external ones stay as they are.
+const links = k.links.items.map((i) => ({ ...i, href: i.href.startsWith('/') ? localePath(locale, i.href) : i.href }));
+---
+<Base locale={locale} title={k.title} description={k.description} active="kdbs">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <p class="label eyebrow">{k.eyebrow}</p>
+      <h1 class="display">{k.heading}</h1>
+      <p class="tagline">{k.tagline}</p>
+      <p class="lead">{k.lead}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={localePath(locale, '/#contact')}>{k.actions.primary} <span class="chev" aria-hidden="true">›</span></a>
+        <a class="btn btn-secondary" href="https://kdbs.dev/sandbox" target="_blank" rel="noopener">{k.actions.sandbox} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.why.eyebrow} title={k.why.title} />
+      <CardGrid items={k.why.points} />
+    </div>
+  </section>
+
+  <section class="section tinted">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.numbers.eyebrow} title={k.numbers.title}>
+        <p class="muted">{k.numbers.note}</p>
+      </SectionHeader>
+      <CardGrid items={k.numbers.items} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.operations.eyebrow} title={k.operations.title} />
+      <CardGrid items={k.operations.items} columns={4} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.integrity.eyebrow} title={k.integrity.title} />
+      <CardGrid items={k.integrity.items} columns={4} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.fit.eyebrow} title={k.fit.title} />
+      <div class="fit">
+        {[{ ...k.fit.good, cls: 'good' }, { ...k.fit.bad, cls: 'bad' }].map((g) => (
+          <div class:list={['fit-col', g.cls]}>
+            <h3>{g.head}</h3>
+            <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="fit-note">{k.fit.note}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.adoption.eyebrow} title={k.adoption.title} />
+      <Steps steps={k.adoption.steps} />
+      <p class="terms muted">{k.adoption.terms}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={k.links.eyebrow} title={k.links.title} />
+      <CardGrid items={links} columns={4} />
+    </div>
+  </section>
+
+  <CtaBand title={k.cta.title} body={k.cta.body} href={localePath(locale, '/#contact')} button={k.cta.button} />
+</Base>
+
+<style>
+  .hero { border-bottom: 1px solid var(--line); }
+  .hero-inner { display: grid; gap: var(--space-16); padding-block: var(--space-64); }
+  .eyebrow { color: var(--orange-ink); }
+  .tagline { font-family: var(--font-display); font-size: 24px; line-height: 34px; font-weight: 600; color: var(--navy); }
+  .lead { font-size: 19px; line-height: 32px; color: var(--ink-muted); max-width: var(--text-max); margin-top: var(--space-8); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); margin-top: var(--space-16); }
+  .tinted { background: var(--orange-tint); }
+  .fit { display: grid; gap: var(--space-24); }
+  @media (min-width: 768px) { .fit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fit-col { display: grid; gap: var(--space-16); align-content: start; padding: var(--space-24); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .fit-col.good { border-top: 3px solid var(--orange); }
+  .fit-col ul { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .fit-col li { position: relative; padding-left: var(--space-24); color: var(--ink-muted); }
+  .good li::before { content: '✓'; position: absolute; left: 0; color: var(--orange-ink); font-weight: 700; }
+  .bad li::before { content: '–'; position: absolute; left: 4px; color: var(--ink-muted); font-weight: 700; }
+  .fit-note { max-width: var(--text-max); margin-top: var(--space-24); color: var(--ink); font-weight: 500; }
+  .terms { margin-top: var(--space-24); }
+</style>

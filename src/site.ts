@@ -10,7 +10,11 @@ export const site = {
 
 // hrefs are for the default locale; pass them through localePath() when rendering.
 export const nav = [
-  { id: 'about', label: 'About', href: '/about/' },
+  { id: 'services', label: 'Services', href: '/services/' },
+  { id: 'kdbs', label: 'KDBS', href: '/kdbs/' },
+  { id: 'learn', label: 'Learn', href: '/all-about-database/' },
+  { id: 'tools', label: 'Tools', href: '/tools/' },
   { id: 'projects', label: 'Projects', href: '/projects/' },
+  { id: 'about', label: 'About', href: '/about/' },
   { id: 'contact', label: 'Contact', href: '/#contact' },
 ] as const;

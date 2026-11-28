@@ -1,0 +1,37 @@
+---
+// Full-width rows: a heading on the left, its body and an optional bullet list on the right.
+interface Props {
+  items: { title: string; label?: string; body?: string; points?: readonly string[]; id?: string }[];
+}
+const { items } = Astro.props;
+---
+<ul class="rows">
+  {items.map((i) => (
+    <li id={i.id}>
+      <div>
+        {i.label && <p class="label muted">{i.label}</p>}
+        <h3>{i.title}</h3>
+      </div>
+      <div class="body">
+        {i.body && <p>{i.body}</p>}
+        {i.points && (
+          <ul class="points">
+            {i.points.map((p) => <li>{p}</li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .rows > li { display: grid; gap: var(--space-16); padding-block: var(--space-40); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + var(--space-24)); }
+  @media (min-width: 768px) { .rows > li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-40); } }
+  .label { margin-bottom: var(--space-8); }
+  .body { display: grid; gap: var(--space-16); max-width: var(--text-max); }
+  .body > p { color: var(--ink); font-weight: 500; }
+  .points { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .points li { position: relative; padding-left: var(--space-24); color: var(--ink-muted); }
+  .points li::before { content: '›'; position: absolute; left: 4px; color: var(--orange-ink); font-family: var(--font-display); font-weight: 700; }
+</style>

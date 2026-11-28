@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { localePath, localeStaticPaths, t } from '../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const x = t(locale).tools;
+---
+<Base locale={locale} title={x.title} description={x.description} active="tools">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={x.eyebrow} title={x.heading} level={1}>
+        <p class="lead">{x.lead}</p>
+      </SectionHeader>
+      <ul class="tools">
+        {x.items.map((i) => (
+          <li>
+            <div class="top">
+              <p class="label muted">{i.label}</p>
+              <span class="label status">{x.status}</span>
+            </div>
+            <h2 class="h3">{i.title}</h2>
+            <p class="muted">{i.body}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="price">
+        <h2 class="h3">{x.price.title}</h2>
+        <p class="muted">{x.price.body}</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title={x.cta.title} body={x.cta.body} href={localePath(locale, '/#contact')} button={x.cta.button} />
+</Base>
+
+<style>
+  .lead { font-size: 19px; line-height: 32px; color: var(--ink-muted); margin-top: var(--space-8); }
+  .tools { display: grid; gap: var(--space-24); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tools li { display: grid; gap: var(--space-16); align-content: start; padding: var(--space-24); border: 1px solid var(--line); border-top: 3px solid var(--orange); border-radius: var(--radius-md); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); }
+  .status { padding: var(--space-4) var(--space-8); border-radius: var(--radius-pill); background: var(--orange-tint); color: var(--orange-ink); font-size: 12px; }
+  .price { display: grid; gap: var(--space-8); max-width: var(--text-max); margin-top: var(--space-40); padding-top: var(--space-24); border-top: 2px solid var(--orange); }
+</style>

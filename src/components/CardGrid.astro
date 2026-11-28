@@ -1,0 +1,38 @@
+---
+// Cards under an orange rule. A card with `href` links out; external links open in a new tab.
+interface Props {
+  items: { title: string; label?: string; metric?: string; body: string; href?: string; link?: string }[];
+  columns?: 2 | 3 | 4;
+}
+const { items, columns = 3 } = Astro.props;
+const external = (href: string) => /^https?:/.test(href);
+---
+<ul class:list={['cards', `cols-${columns}`]}>
+  {items.map((i) => (
+    <li>
+      {i.metric && <p class="metric">{i.metric}</p>}
+      {i.label && <p class="label muted">{i.label}</p>}
+      <h3>{i.title}</h3>
+      <p class="body">{i.body}</p>
+      {i.href && (
+        <a class="link" href={i.href} {...(external(i.href) ? { target: '_blank', rel: 'noopener' } : {})}>
+          {i.link} <span aria-hidden="true">{external(i.href) ? '↗' : '›'}</span>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cards { display: grid; gap: var(--space-40) var(--space-24); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) {
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .cards li { display: grid; gap: var(--space-8); align-content: start; padding-top: var(--space-16); border-top: 2px solid var(--orange); }
+  .metric { font-family: var(--font-display); font-size: 36px; line-height: 44px; font-weight: 700; color: var(--navy); }
+  .body { color: var(--ink-muted); }
+  .link { margin-top: var(--space-8); font-weight: 600; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+</style>

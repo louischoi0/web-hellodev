@@ -1,0 +1,60 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
+import RowList from '../../../components/RowList.astro';
+import CardGrid from '../../../components/CardGrid.astro';
+import Steps from '../../../components/Steps.astro';
+import ContractGuide from '../../../components/ContractGuide.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { localePath, localeStaticPaths, t } from '../../../i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const s = t(locale).services;
+---
+<Base locale={locale} title={s.title} description={s.description} active="services">
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={s.eyebrow} title={s.heading} level={1}>
+        <p class="lead">{s.lead}</p>
+      </SectionHeader>
+      <RowList items={s.areas} />
+    </div>
+  </section>
+
+  <section id="databases" class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={s.databases.eyebrow} title={s.databases.title}>
+        <p class="muted">{s.databases.note}</p>
+      </SectionHeader>
+      <CardGrid items={s.databases.items} columns={4} />
+    </div>
+  </section>
+
+  <section id="oracle" class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={s.migration.eyebrow} title={s.migration.title}>
+        <p class="muted">{s.migration.note}</p>
+      </SectionHeader>
+      <Steps steps={s.migration.steps} />
+      <div class="actions">
+        <a class="btn btn-secondary" href={localePath(locale, '/kdbs/')}>KDBS <span class="chev" aria-hidden="true">›</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHeader eyebrow={s.engagement.eyebrow} title={s.engagement.title} />
+      <ContractGuide locale={locale} />
+    </div>
+  </section>
+
+  <CtaBand title={s.cta.title} body={s.cta.body} href={localePath(locale, '/#contact')} button={s.cta.button} />
+</Base>
+
+<style>
+  .lead { font-size: 19px; line-height: 32px; color: var(--ink-muted); margin-top: var(--space-8); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-16); margin-top: var(--space-40); }
+</style>

@@ -1,0 +1,28 @@
+---
+// Closing call to action on the navy band.
+interface Props {
+  title: string;
+  body?: string;
+  href: string;
+  button: string;
+}
+const { title, body, href, button } = Astro.props;
+---
+<section class="band">
+  <div class="wrap inner">
+    <div class="copy">
+      <h2>{title}</h2>
+      {body && <p>{body}</p>}
+    </div>
+    <a class="btn btn-primary" href={href}>{button} <span class="chev" aria-hidden="true">›</span></a>
+  </div>
+</section>
+
+<style>
+  .band { background: var(--navy); color: var(--on-navy); padding-block: var(--space-64); }
+  .inner { display: grid; gap: var(--space-24); justify-items: start; }
+  @media (min-width: 960px) { .inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-64); } }
+  .copy { display: grid; gap: var(--space-16); max-width: var(--text-max); }
+  h2 { color: var(--on-navy); }
+  p { color: var(--on-navy-muted); }
+</style>

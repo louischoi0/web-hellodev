@@ -10,7 +10,7 @@ export function getStaticPaths() {
 
 export async function GET() {
   const projects = (await getProjects(defaultLocale)).filter((p) => p.entry.data.caseStudy);
-  const paths = ['/', '/about/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`)];
+  const paths = ['/', '/services/', '/kdbs/', '/all-about-database/', '/tools/', '/about/', '/projects/', ...projects.map((p) => `/projects/${p.slug}/`)];
   const urls = paths
     .flatMap((path) =>
       locales.map((locale) => {
